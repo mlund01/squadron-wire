@@ -222,6 +222,10 @@ type GetConfigResultPayload struct {
 type RunMissionPayload struct {
 	MissionName string            `json:"missionName"`
 	Inputs      map[string]string `json:"inputs"`
+	// RunAs is the authorized execution identity (user:<id>, service_principal:<id>,
+	// or an unprivileged webhook:<id> identity).
+	// It is selected by Command Center, not by the mission or its model.
+	RunAs string `json:"runAs,omitempty"`
 }
 
 // RunMissionAckPayload is the instance's response to a run request.
