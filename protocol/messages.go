@@ -6,19 +6,24 @@ package protocol
 
 // RegisterPayload is sent by an instance when it connects to commander.
 type RegisterPayload struct {
-	InstanceName string         `json:"instanceName"`
-	Version      string         `json:"version"`
-	ConfigDigest string         `json:"configDigest"`
-	ConfigReady  bool           `json:"configReady"`
-	ConfigError  string         `json:"configError,omitempty"`
-	Config       InstanceConfig `json:"config"`
+	InstanceName              string         `json:"instanceName"`
+	Version                   string         `json:"version"`
+	SupportedProtocolVersions []int          `json:"supportedProtocolVersions,omitempty"`
+	Capabilities              []string       `json:"capabilities,omitempty"`
+	ConfigDigest              string         `json:"configDigest"`
+	ConfigReady               bool           `json:"configReady"`
+	ConfigError               string         `json:"configError,omitempty"`
+	Config                    InstanceConfig `json:"config"`
 }
 
 // RegisterAckPayload is the commander's response to a registration.
 type RegisterAckPayload struct {
-	InstanceID string `json:"instanceId"`
-	Accepted   bool   `json:"accepted"`
-	Reason     string `json:"reason,omitempty"`
+	InstanceID              string   `json:"instanceId"`
+	WorkspaceID             string   `json:"workspaceId,omitempty"`
+	Accepted                bool     `json:"accepted"`
+	Reason                  string   `json:"reason,omitempty"`
+	SelectedProtocolVersion int      `json:"selectedProtocolVersion,omitempty"`
+	EnabledCapabilities     []string `json:"enabledCapabilities,omitempty"`
 }
 
 // =============================================================================
