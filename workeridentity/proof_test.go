@@ -75,3 +75,27 @@ func TestWorkerProofRoundTrip(t *testing.T) {
 		t.Fatal("accepted wrong access token")
 	}
 }
+
+func TestWorkerProofAllowsOnlyLoopbackHTTP(t *testing.T) {
+	key, err := GenerateKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	for _, target := range []string{"http://localhost:8080/internal/worker/token", "http://127.0.0.1:8080/ws", "http://[::1]:8080/ws"} {
+		if _, err := SignClientAssertion(key, "worker-1", target, now); err != nil {
+			t.Fatalf("local assertion %s: %v", target, err)
+		}
+		if _, err := SignDPoPProof(key, "GET", target, "", now); err != nil {
+			t.Fatalf("local proof %s: %v", target, err)
+		}
+	}
+	for _, target := range []string{"http://remote.example/ws", "http://localhost.evil/ws", "ws://localhost/ws"} {
+		if _, err := SignClientAssertion(key, "worker-1", target, now); err == nil {
+			t.Fatalf("accepted assertion target %s", target)
+		}
+		if _, err := SignDPoPProof(key, "GET", target, "", now); err == nil {
+			t.Fatalf("accepted proof target %s", target)
+		}
+	}
+}

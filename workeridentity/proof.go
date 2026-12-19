@@ -12,7 +12,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"strings"
+	"net/url"
 	"time"
 
 	"github.com/go-jose/go-jose/v4"
@@ -97,7 +97,7 @@ func randomID() (string, error) {
 // SignClientAssertion produces an RFC 7523 private-key JWT for the worker
 // token endpoint. The caller must never reuse the returned assertion.
 func SignClientAssertion(key *ecdsa.PrivateKey, workerID, tokenURL string, now time.Time) (string, error) {
-	if !validPrivateKey(key) || workerID == "" || !strings.HasPrefix(tokenURL, "https://") {
+	if !validPrivateKey(key) || workerID == "" || !validWorkerTarget(tokenURL) {
 		return "", errors.New("invalid worker assertion parameters")
 	}
 	id, err := randomID()
@@ -147,7 +147,7 @@ func SignDPoPProof(key *ecdsa.PrivateKey, method, uri, accessToken string, now t
 	if err != nil {
 		return "", err
 	}
-	if method == "" || !strings.HasPrefix(uri, "https://") {
+	if method == "" || !validWorkerTarget(uri) {
 		return "", errors.New("invalid DPoP target")
 	}
 	id, err := randomID()
@@ -168,6 +168,23 @@ func SignDPoPProof(key *ecdsa.PrivateKey, method, uri, accessToken string, now t
 		return "", err
 	}
 	return jwt.Signed(signer).Claims(claims).Serialize()
+}
+
+// HTTP targets are accepted only for the explicitly selected loopback worker
+// transport. Callers still decide whether to enable that transport.
+func validWorkerTarget(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" || u.User != nil || u.Fragment != "" {
+		return false
+	}
+	if u.Scheme == "https" {
+		return true
+	}
+	if u.Scheme != "http" {
+		return false
+	}
+	host := u.Hostname()
+	return host == "localhost" || host == "127.0.0.1" || host == "::1"
 }
 
 // VerifyDPoPProof verifies method, target, access-token binding and worker-key
