@@ -699,7 +699,13 @@ type ValidateConfigResultPayload struct {
 // SyncVariablesPayload is the complete workspace-value snapshot sent by
 // Command Center. The worker replaces its in-memory snapshot atomically.
 type SyncVariablesPayload struct {
-	Values map[string]string `json:"values"`
+	Values map[string]WorkspaceRuntimeVariable `json:"values"`
+}
+
+// WorkspaceRuntimeVariable keeps sensitivity attached to a synchronized value.
+type WorkspaceRuntimeVariable struct {
+	Value  string `json:"value"`
+	Secret bool   `json:"secret"`
 }
 
 // ModelConnection is the runtime-only provider configuration delivered by
