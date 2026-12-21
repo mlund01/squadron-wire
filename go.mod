@@ -1,4 +1,4 @@
-module github.com/mlund01/squadron-wire
+module github.com/mlund01/squadron-wire/v2
 
 go 1.25.4
 
